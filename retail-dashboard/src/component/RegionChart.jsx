@@ -9,21 +9,33 @@ import {
   Cell,
 } from "recharts";
 
-const data = [
-  { region: "West", sales: 710000 },
-  { region: "East", sales: 660000 },
-  { region: "Central", sales: 490000 },
-  { region: "South", sales: 390000 },
-];
-
 const COLORS = [
-  "#5b3f99", // West
-  "#8b6fc9", // East
-  "#a48fd1", // Central
-  "#c1b4df", // South
+  "#5b3f99",
+  "#8b6fc9",
+  "#a48fd1",
+  "#c1b4df",
 ];
 
-export default function RegionChart() {
+export default function RegionChart({ data }) {
+  const regionSales = {};
+
+  data.forEach((row) => {
+    const region = row.Region || "Unknown";
+
+    if (!regionSales[region]) {
+      regionSales[region] = 0;
+    }
+
+    regionSales[region] += Number(row.Sales || 0);
+  });
+
+  const chartData = Object.entries(regionSales).map(
+    ([region, sales]) => ({
+      region,
+      sales,
+    })
+  );
+
   return (
     <div className="bg-white p-4 rounded shadow h-[400px]">
       <h2 className="font-semibold text-lg mb-4">
@@ -32,7 +44,7 @@ export default function RegionChart() {
 
       <ResponsiveContainer width="100%" height="90%">
         <BarChart
-          data={data}
+          data={chartData}
           margin={{
             top: 20,
             right: 10,
@@ -43,8 +55,7 @@ export default function RegionChart() {
           <XAxis dataKey="region" />
 
           <YAxis
-            domain={[0, 800000]}
-            ticks={[0, 200000, 400000, 600000, 800000]}
+            domain={["auto", "auto"]}
             tickFormatter={(value) =>
               `$${(value / 1000000).toFixed(1)}M`
             }
@@ -58,10 +69,10 @@ export default function RegionChart() {
           />
 
           <Bar dataKey="sales">
-            {data.map((entry, index) => (
+            {chartData.map((entry, index) => (
               <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index]}
+                key={index}
+                fill={COLORS[index % COLORS.length]}
               />
             ))}
 

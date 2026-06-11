@@ -9,19 +9,28 @@ import {
   Cell,
 } from "recharts";
 
-const data = [
-  { category: "Technology", sales: 830000 },
-  { category: "Furniture", sales: 720000 },
-  { category: "Office Supplies", sales: 700000 },
-];
+const COLORS = ["#174A7E", "#2C7BC9", "#73A5D6"];
 
-const COLORS = [
-  "#174A7E",
-  "#2C7BC9",
-  "#73A5D6",
-];
+export default function CategoryChart({ data }) {
+  const categorySales = {};
 
-export default function ProductCategories() {
+  data.forEach((row) => {
+  const category = row.Category || "Unknown";
+
+    if (!categorySales[category]) {
+      categorySales[category] = 0;
+    }
+
+    categorySales[category] += Number(row.Sales || 0);
+  });
+
+  const chartData = Object.entries(categorySales).map(
+    ([category, sales]) => ({
+      category,
+      sales,
+    })
+  );
+
   return (
     <div className="bg-white p-4 rounded shadow h-[400px]">
       <h2 className="font-semibold text-lg mb-4">
@@ -30,7 +39,7 @@ export default function ProductCategories() {
 
       <ResponsiveContainer width="100%" height="90%">
         <BarChart
-          data={data}
+          data={chartData}
           layout="vertical"
           margin={{
             top: 5,
@@ -38,27 +47,20 @@ export default function ProductCategories() {
             left: 0,
             bottom: 15,
           }}
-          barCategoryGap="5%"
         >
           <XAxis
             type="number"
-            domain={[0, 1000000]}
-            ticks={[0, 500000, 1000000]}
             tickFormatter={(value) =>
               `$${(value / 1000000).toFixed(1)}M`
             }
-            axisLine={false}
-            tickLine={false}
-            tickMargin={-10}
           />
 
           <YAxis
             type="category"
             dataKey="category"
-            width={110}
-            tick={{ fontSize: 15 }}
-            axisLine={false}
-            tickLine={false}
+            width={140}
+            tick={{ fontSize: 17 }}
+
           />
 
           <Tooltip
@@ -68,15 +70,11 @@ export default function ProductCategories() {
             ]}
           />
 
-          <Bar
-            dataKey="sales"
-            barSize={32}
-            radius={[0, 0, 0, 0]}
-          >
-            {data.map((entry, index) => (
+          <Bar dataKey="sales" barSize={32}>
+            {chartData.map((entry, index) => (
               <Cell
                 key={index}
-                fill={COLORS[index]}
+                fill={COLORS[index % COLORS.length]}
               />
             ))}
 
